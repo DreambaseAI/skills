@@ -1,0 +1,61 @@
+{
+  "skill_name": "dreambase-pdf-reports",
+  "evals": [
+    {
+      "id": 1,
+      "name": "plan-limits-focus-report",
+      "prompt": "Make me a Dreambase plan limits report as a PDF for our Northwind org. We're on Supabase Pro, billing period Mar 1 - Mar 31, today is Mar 20. Usage: MAU 121.4K of 100K (+$69.55), egress 318 GB of 250 GB (+$6.12), storage 131 GB of 100 GB (+$0.65), realtime messages 4.6M of 5M, edge function invocations 1.8M of 2M, realtime peak connections 430 of 500, disk on northwind-prod is at 87%. Forecast: egress ends near 490 GB (+$21.60), realtime messages hit 7.1M by Mar 25 (+$5.25), edge invocations 2.8M by Mar 27 (+$1.60), disk full around Mar 29. Most MAU comes from the customer-portal project. Save it as limits-report.html and print it to PDF if you can.",
+      "expected_output": "A single US Letter page on a white background that follows the Dreambase report page: light logo header with OBSERVABILITY and the date, FOCUS REPORT · PLAN LIMITS eyebrow, 'Plan limits report' title, an outcome-first lead, four KPIs, a capacity bar list with hatched overage, a forecast table and three numbered fixes with impact labels, printed to PDF with headless Chrome when available.",
+      "files": [],
+      "assertions": [
+        "The page background is white and no dark app or website surface colors are used",
+        "The header uses the bundled dreambase-logo-light.svg file rather than a redrawn or typeset logo",
+        "The lead states the finding with concrete numbers and does not open by describing the report",
+        "There are exactly four KPIs, and overage money values are orange rather than green or ink",
+        "Quotas over their limit use a bar whose over-limit part is hatched, and show the overage cost on the right",
+        "Quotas near their limit show percent used rather than a cost",
+        "Rows over the limit are listed before rows near the limit",
+        "Project names and numeric values are set in a monospace font",
+        "The page ends with a 'What to fix first' section containing exactly three fixes, and the disk fix that avoids an outage comes first",
+        "The content fits on one Letter page with a footer naming the organization, plan and billing period and a page number"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "combined-observability-report",
+      "prompt": "I need to send our CTO a Dreambase observability report PDF tomorrow morning covering security and performance for the helio-prod project. Security: 3 tables have RLS off (public.api_keys 22 rows, public.refunds 4,310 rows, public.customers 61,204 rows), 2 policies use true (public.notes 18,440 rows, public.teams 912 rows), security grade is 62, it was 80 last week, 41 public tables total. Performance over the last 14 days: CPU peaked at 94%, above 90% on 4 days; top queries by load are `select * from invoices where account_id = $1` (880K calls, 310 ms avg, 41% of load), `select count(*) from page_views where site_id = $1` (52K calls, 1,420 ms, 19%), `update carts set updated_at = now() where id = $1` (1.9M calls, 12 ms, 8%); peak connections 96 of 120; p95 of the slowest query was 280 ms a month ago. Build it.",
+      "expected_output": "A two-page combined report: page 1 the row level security focus page, page 2 the database performance focus page, each complete with header, title block, four KPIs, the category's chart, its table and three fixes, with matching headers and 1 / 2 and 2 / 2 page numbers. No cover page and no categories invented for missing data.",
+      "files": [],
+      "assertions": [
+        "The output has exactly two pages, one per category, with row level security first",
+        "No cover page, table of contents, plan limits page or egress page is added",
+        "Each page has its own FOCUS REPORT eyebrow, title, lead, four KPIs, one chart, one table and three fixes",
+        "The security page uses a stacked bar with green, orange and red segments for protected, weak policy and no RLS",
+        "The performance page uses a line chart with a dashed threshold line at 90% and marked peaks",
+        "The table with exposed tables assigns Critical to the tables holding keys, money or personal data with RLS off",
+        "At least one fix includes a runnable SQL code block, and no page has more than one code block",
+        "Footers show page numbers 1 / 2 and 2 / 2 and a scope line for each page",
+        "No values are invented beyond what the prompt supplies, apart from clearly estimated impact labels marked with ~ or 'about'",
+        "Green, orange and red are used only for good, warning and critical meanings"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "new-category-design",
+      "prompt": "We want to add an Auth focus report to the Dreambase observability PDF reports: things like sign-in failures, MFA adoption, users hitting rate limits, and suspicious sign-ups. Don't build it yet. Tell me what should be on the page so it matches the other reports.",
+      "expected_output": "A page specification that reuses the standard focus page and makes the category choices: one question, scope and time range, four named KPIs with coloring rules, one chart pattern chosen from the existing set with a reason, one table with columns and sort order, three fix patterns with impact label colors, plus the eyebrow, title, file name and footer scope line. No new page structure, card layouts or chart types that the design system rules out.",
+      "files": [],
+      "assertions": [
+        "The response keeps the standard page parts in order: title block, four KPIs, one chart, one table, three fixes",
+        "It states the single question the report answers and its scope and time range",
+        "It names exactly four KPIs and says which would be red, orange or ink and why",
+        "It picks one chart pattern from the design system's existing patterns and explains the choice",
+        "It does not propose pie, donut or gauge charts, cards, or a second page",
+        "It defines the table's columns, sort order and the verdict column",
+        "It gives three fix patterns ordered by urgency with impact label colors",
+        "It gives the eyebrow as FOCUS REPORT · AUTH, a sentence-case title ending in 'report', and a file name in the Dreambase <Category> Report.pdf form",
+        "No report file is built, since the user asked for the design only"
+      ]
+    }
+  ]
+}

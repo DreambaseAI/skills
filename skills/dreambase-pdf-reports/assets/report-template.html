@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dreambase Egress Report</title>
+<!--
+  Dreambase PDF report template. One .page element is one US Letter page.
+  Print with headless Chrome (see SKILL.md). All sizes are CSS px at 96 per inch.
+  The sample content is the Egress focus report with made-up "Aurora" data.
+  Replace the content, keep the shell. Tokens and components are documented in
+  references/DESIGN.md. Copy assets/logos/dreambase-logo-light.svg next to the
+  output (or inline it) so the header logo resolves.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  @page { size: 8.5in 11in; margin: 0; }
+
+  :root {
+    /* Paper and ink */
+    --paper: #ffffff;
+    --ink: #111110;
+    --body: #3c3c39;
+    --muted: #6b6b66;
+    --subtle: #8a8a85;
+    --faint: #a3a39e;
+    --logo-ink: #202221;
+
+    /* Lines and fills */
+    --rule-strong: #111110;
+    --rule: #ecece8;
+    --rule-soft: #f2f2ee;
+    --divider: #d9d9d4;
+    --grid: #e7e7e3;
+    --track: #efefeb;
+    --code-bg: #f5f5f2;
+
+    /* Meaning */
+    --good: #0d9f5f;
+    --warn: #ec7b10;       /* fills and lines */
+    --warn-ink: #d9620a;   /* text */
+    --critical: #e92408;
+
+    /* Category series, in order. The last one is always "other". */
+    --series-1: #0d9f5f;
+    --series-2: #21b5c4;
+    --series-3: #b8c93a;
+    --series-4: #9c4fd1;
+    --series-other: #a3a39e;
+
+    --sans: "Geist", "Helvetica Neue", Arial, sans-serif;
+    --mono: "Geist Mono", Menlo, ui-monospace, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 10.5px; line-height: 1.45; }
+
+  /* ---------- Page shell ---------- */
+  .page { position: relative; width: 816px; height: 1056px; padding: 0 58px; overflow: hidden; break-after: page; background: var(--paper); }
+  .page:last-child { break-after: auto; }
+
+  .page-header { display: flex; align-items: center; height: 83px; padding-top: 34px; border-bottom: 1px solid var(--rule); }
+  .page-header .logo { height: 20px; width: auto; display: block; }
+  .page-header .product { margin-left: 10px; padding-left: 11px; border-left: 1px solid var(--divider); height: 20px; display: flex; align-items: center;
+    font: 700 9.5px/1 var(--mono); letter-spacing: 0.15em; text-transform: uppercase; color: var(--logo-ink); }
+  .page-header .date { margin-left: auto; font: 400 8.5px/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--subtle); }
+
+  .page-footer { position: absolute; left: 58px; right: 58px; top: 987px; border-top: 1px solid var(--rule); padding-top: 13px;
+    display: flex; align-items: baseline; gap: 20px; font-size: 8.5px; line-height: 12px; color: var(--faint); }
+  .page-footer b { color: var(--ink); font-weight: 600; }
+  .page-footer .scope { margin-left: auto; }
+  .page-footer .folio { font-family: var(--mono); letter-spacing: 0.04em; }
+
+  /* ---------- Title block ---------- */
+  .eyebrow { font: 400 8.5px/12px var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--subtle); }
+  .report-kind { margin-top: 22px; }
+  h1 { margin-top: 7px; font: 600 26px/30px var(--sans); letter-spacing: -0.03em; color: var(--ink); }
+  .lead { margin-top: 5px; max-width: 560px; font-size: 12px; line-height: 18px; color: var(--body); text-wrap: pretty; }
+
+  /* ---------- KPI row ---------- */
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-top: 18px; }
+  .kpi { border-top: 1px solid var(--rule-strong); padding-top: 13px; }
+  .kpi .label { font-size: 10px; line-height: 14px; color: var(--muted); }
+  .kpi .value { margin-top: 3px; font: 600 20px/24px var(--sans); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--ink); }
+  .kpi .value small { font-size: 16px; font-weight: 600; }
+  .kpi .note { margin-top: 1px; font: 400 8.5px/12px var(--mono); color: var(--subtle); }
+  .is-warn { color: var(--warn-ink) !important; }
+  .is-critical { color: var(--critical) !important; }
+  .is-good { color: var(--good) !important; }
+
+  /* ---------- Section head and legend ---------- */
+  .section { margin-top: 21px; }
+  .section-head { display: flex; align-items: center; justify-content: space-between; height: 12px; }
+  .legend { display: flex; gap: 16px; font: 400 8.5px/12px var(--mono); color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .swatch { width: 8px; height: 8px; border-radius: 2px; background: var(--good); display: inline-block; }
+  .swatch.line { width: 10px; height: 2px; border-radius: 1px; }
+  .swatch.dot { border-radius: 50%; }
+
+  /* ---------- Bars ---------- */
+  /* Stacked bar: segments of one total. Used per project and for "where it goes". */
+  .stack { display: flex; gap: 2px; height: 8px; border-radius: 4px; overflow: hidden; }
+  .stack i { display: block; height: 100%; }
+
+  /* Bar list: one labelled bar per row (stacked or capacity). */
+  .bar-rows { margin-top: 13px; display: grid; row-gap: 16.5px; }
+  .bar-row { display: grid; align-items: center; column-gap: 14px; height: 8px; }
+  .bar-row.by-project { grid-template-columns: 120px 362px 1fr; }
+  .bar-row.capacity { grid-template-columns: 230px 258px 1fr 62px; }
+  .bar-row .name { font: 400 10.5px/14px var(--mono); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar-row.capacity .name { font-family: var(--sans); }
+  .bar-row .name em { margin-left: 6px; font: 400 9px/14px var(--mono); color: var(--subtle); font-style: normal; }
+  .bar-row .summary, .bar-row .usage, .bar-row .result { font: 400 10.5px/14px var(--mono); color: var(--muted); text-align: right; white-space: nowrap; }
+  .bar-row .usage { color: var(--ink); }
+  .bar-row .usage span { color: var(--faint); }
+  .bar-row .result.is-warn { font-weight: 700; }
+
+  /* Capacity bar: usage against a limit. */
+  .capacity-bar { display: flex; gap: 2px; height: 8px; border-radius: 4px; overflow: hidden; background: var(--track); }
+  .capacity-bar .fill { height: 100%; background: var(--warn); }
+  .capacity-bar .fill.included { background: var(--good); }
+  .swatch.hatch, .capacity-bar .fill.hatch { background: repeating-linear-gradient(135deg, var(--warn) 0 2px, var(--paper) 2px 4px); }
+
+  /* ---------- Tables ---------- */
+  table { width: 100%; margin-top: 8px; border-collapse: collapse; }
+  th { padding: 0 0 5px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: bottom;
+    font: 400 8.5px/12px var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--subtle); }
+  td { height: 27px; padding: 0; border-bottom: 1px solid var(--rule-soft); font-size: 10.5px; color: var(--body); white-space: nowrap; }
+  tr:last-child td { border-bottom: 0; }
+  th.num, td.num { text-align: right; }
+  td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; color: var(--ink); }
+  td.id { font: 400 10px/14px var(--mono); color: var(--ink); }
+  td.strong { font-weight: 700; }
+  td.risk { text-align: right; font-weight: 600; }
+
+  /* ---------- Two-column chart block ---------- */
+  .split { display: grid; grid-template-columns: 401px 1fr; column-gap: 32px; margin-top: 4px; }
+  .chart { display: block; width: 100%; overflow: visible; }
+  .chart text { font: 400 8.5px var(--mono); fill: var(--subtle); }
+  .chart .grid { stroke: var(--grid); stroke-width: 1; stroke-dasharray: 3 3; }
+  .chart .base { stroke: var(--divider); stroke-width: 1; }
+  .chart .line { fill: none; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+  .chart .projected { stroke-dasharray: 4 3; }
+  .chart .threshold { stroke-width: 1; stroke-dasharray: 4 3; }
+
+  .breakdown h3 { margin-top: 1px; font: 400 10.5px/14px var(--sans); color: var(--ink); }
+  .breakdown .stack { margin-top: 13px; }
+  .breakdown ul { list-style: none; margin-top: 13px; display: grid; row-gap: 7px; }
+  .breakdown li { display: grid; grid-template-columns: 8px 1fr auto 38px; column-gap: 8px; align-items: center; font-size: 10.5px; line-height: 14px; color: var(--ink); }
+  .breakdown li .amount { font-family: var(--mono); color: var(--muted); }
+  .breakdown li .share { font-family: var(--mono); color: var(--subtle); text-align: right; }
+
+  /* ---------- What to fix first ---------- */
+  .fixes { margin-top: 8px; border-top: 1px solid var(--rule-soft); }
+  .fix { display: grid; grid-template-columns: 16px 1fr auto; column-gap: 18px; padding: 12px 0 10px; border-bottom: 1px solid var(--rule-soft); }
+  .fix:last-child { border-bottom: 0; }
+  .fix .n { width: 16px; height: 16px; margin-top: 1px; border-radius: 50%; background: var(--ink); color: #fff;
+    font: 700 9px/16px var(--mono); text-align: center; }
+  .fix h4 { font: 600 11.5px/16px var(--sans); color: var(--ink); }
+  .fix p { margin-top: 4px; max-width: 505px; font-size: 10.5px; line-height: 15px; color: var(--muted); text-wrap: pretty; }
+  .fix pre { margin-top: 10px; max-width: 505px; padding: 9px 10px; border: 1px solid var(--rule); border-radius: 6px; background: var(--code-bg);
+    font: 400 9px/14px var(--mono); color: var(--body); white-space: pre-wrap; }
+  .fix .impact { font: 700 9.5px/16px var(--mono); color: var(--good); white-space: nowrap; text-align: right; }
+</style>
+</head>
+<body>
+
+<section class="page">
+  <header class="page-header">
+    <img class="logo" src="logos/dreambase-logo-light.svg" alt="Dreambase">
+    <span class="product">Observability</span>
+    <span class="date">Dec 3, 2026</span>
+  </header>
+
+  <p class="eyebrow report-kind">Focus report · Egress</p>
+  <h1>Egress report</h1>
+  <p class="lead">Aurora has used 412 GB of egress so far, 162 GB over the 250 GB in the Pro plan. Most of it is full-size product images and unfiltered API reads. At this rate the period ends near 650 GB.</p>
+
+  <div class="kpis">
+    <div class="kpi"><p class="label">Egress so far</p><p class="value is-warn">412 <small>GB</small></p><p class="note">of 250 GB included</p></div>
+    <div class="kpi"><p class="label">Over quota</p><p class="value is-warn">162 <small>GB</small></p><p class="note">passed on Nov 27</p></div>
+    <div class="kpi"><p class="label">Overage so far</p><p class="value is-warn">$14.58</p><p class="note">day 19 of 30</p></div>
+    <div class="kpi"><p class="label">Projected overage</p><p class="value is-warn">$36.00</p><p class="note">650 GB by Dec 14</p></div>
+  </div>
+
+  <div class="section">
+    <div class="section-head">
+      <p class="eyebrow">Cumulative egress, this period</p>
+      <p class="legend">
+        <span><i class="swatch line"></i>Used</span>
+        <span><i class="swatch line" style="background:var(--warn)"></i>Over quota</span>
+        <span><i class="swatch line" style="background:var(--warn)"></i>Projected</span>
+      </p>
+    </div>
+    <div class="split">
+      <svg class="chart" viewBox="0 0 401 168" height="168" role="img" aria-label="Cumulative egress passed the 250 GB quota on Nov 27 and is projected to reach 650 GB by Dec 14">
+        <line class="grid" x1="40" x2="401" y1="30" y2="30"/>
+        <line class="grid" x1="40" x2="401" y1="70" y2="70"/>
+        <line class="grid" x1="40" x2="401" y1="110" y2="110"/>
+        <line class="base" x1="40" x2="401" y1="150" y2="150"/>
+        <text x="34" y="33" text-anchor="end">600 GB</text>
+        <text x="34" y="73" text-anchor="end">400 GB</text>
+        <text x="34" y="113" text-anchor="end">200 GB</text>
+        <text x="34" y="153" text-anchor="end">0 GB</text>
+        <path fill="#0d9f5f" fill-opacity="0.08" d="M40 148 L52.4 144.4 L64.9 140.6 L77.3 136.8 L89.8 132.4 L102.2 127.6 L114.7 123.2 L127.1 120 L139.6 116.4 L152 111 L164.5 105.6 L176.9 102 L182.6 100 L189.4 97.6 L201.8 93.6 L214.3 89 L226.7 84.4 L239.2 78.4 L251.6 73.2 L264.1 67.6 L264.1 150 L40 150 Z"/>
+        <line class="threshold" stroke="#ec7b10" x1="40" x2="401" y1="100" y2="100"/>
+        <text x="46" y="94" style="fill:#d9620a">250 GB included</text>
+        <path class="line" stroke="#0d9f5f" d="M40 148 L52.4 144.4 L64.9 140.6 L77.3 136.8 L89.8 132.4 L102.2 127.6 L114.7 123.2 L127.1 120 L139.6 116.4 L152 111 L164.5 105.6 L176.9 102 L182.6 100"/>
+        <path class="line" stroke="#ec7b10" d="M182.6 100 L189.4 97.6 L201.8 93.6 L214.3 89 L226.7 84.4 L239.2 78.4 L251.6 73.2 L264.1 67.6"/>
+        <path class="line projected" stroke="#ec7b10" d="M264.1 67.6 L401 20"/>
+        <text x="40" y="163">Nov 15</text>
+        <text x="220.5" y="163" text-anchor="middle">Nov 30</text>
+        <text x="401" y="163" text-anchor="end">Dec 14</text>
+      </svg>
+      <div class="breakdown">
+        <h3>Where it goes</h3>
+        <div class="stack">
+          <i style="flex:58;background:var(--series-1)"></i>
+          <i style="flex:24;background:var(--series-2)"></i>
+          <i style="flex:11;background:var(--series-3)"></i>
+          <i style="flex:5;background:var(--series-4)"></i>
+          <i style="flex:2;background:var(--series-other)"></i>
+        </div>
+        <ul>
+          <li><i class="swatch" style="background:var(--series-1)"></i>Storage<span class="amount">239 GB</span><span class="share">58%</span></li>
+          <li><i class="swatch" style="background:var(--series-2)"></i>Database API<span class="amount">99 GB</span><span class="share">24%</span></li>
+          <li><i class="swatch" style="background:var(--series-3)"></i>Realtime<span class="amount">45 GB</span><span class="share">11%</span></li>
+          <li><i class="swatch" style="background:var(--series-4)"></i>Edge Functions<span class="amount">21 GB</span><span class="share">5%</span></li>
+          <li><i class="swatch" style="background:var(--series-other)"></i>Auth and other<span class="amount">8 GB</span><span class="share">2%</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" style="margin-top:14px">
+    <p class="eyebrow">Biggest sources</p>
+    <table>
+      <colgroup><col style="width:276px"><col style="width:191px"><col style="width:81px"><col style="width:71px"><col style="width:81px"></colgroup>
+      <thead><tr><th>Source</th><th>Project</th><th class="num">Egress</th><th class="num">Share</th><th class="num">Cached</th></tr></thead>
+      <tbody>
+        <tr><td class="id">storage · product-images</td><td class="id">aurora-prod</td><td class="num strong">186 GB</td><td class="num">45%</td><td class="num">No</td></tr>
+        <tr><td class="id">rest · /orders?select=*</td><td class="id">aurora-prod</td><td class="num strong">61 GB</td><td class="num">15%</td><td class="num">No</td></tr>
+        <tr><td class="id">storage · avatars</td><td class="id">customer-api</td><td class="num strong">53 GB</td><td class="num">13%</td><td class="num">No</td></tr>
+        <tr><td class="id">realtime · inventory channel</td><td class="id">checkout-service</td><td class="num strong">45 GB</td><td class="num">11%</td><td class="num">—</td></tr>
+        <tr><td class="id">rest · /events</td><td class="id">analytics-db</td><td class="num strong">38 GB</td><td class="num">9%</td><td class="num">No</td></tr>
+        <tr><td class="id">functions · generate-report</td><td class="id">aurora-prod</td><td class="num strong">21 GB</td><td class="num">5%</td><td class="num">No</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section" style="margin-top:14px">
+    <p class="eyebrow">What to fix first</p>
+    <div class="fixes">
+      <div class="fix">
+        <span class="n">1</span>
+        <div><h4>Resize and cache product images</h4><p>Images are served at full size with no cache headers. Image transformations and a long cache time move most of it to cached egress at $0.03 per GB.</p></div>
+        <span class="impact">Saves ~$12 a month</span>
+      </div>
+      <div class="fix">
+        <span class="n">2</span>
+        <div><h4>Select only the columns you need from orders</h4><p>The storefront reads every column of every order on each page view. Pick columns and paginate to 50 rows.</p></div>
+        <span class="impact">Cuts ~45 GB a month</span>
+      </div>
+      <div class="fix">
+        <span class="n">3</span>
+        <div><h4>Send fewer inventory updates over realtime</h4><p>Each stock change is broadcast to every connected client. Filter the channel by store so clients only get their own updates.</p></div>
+        <span class="impact">Cuts ~30 GB a month</span>
+      </div>
+    </div>
+  </div>
+
+  <footer class="page-footer">
+    <span>Created in <b>Dreambase</b> · dreambase.com</span>
+    <span class="scope">Aurora organization · Pro plan · uncached egress at $0.09 per GB</span>
+    <span class="folio">1 / 1</span>
+  </footer>
+</section>
+
+<!--
+  Bar rows used by other report types. Put them inside a .section, after the .section-head.
+
+  Capacity bar list (plan limits). Over the limit: solid to limit/usage, then hatched.
+  <div class="bar-rows">
+    <div class="bar-row capacity">
+      <span class="name">Egress<em>org · mostly aurora-prod</em></span>
+      <div class="capacity-bar" style="background:none"><i class="fill" style="width:60.7%"></i><i class="fill hatch" style="flex:1"></i></div>
+      <span class="usage">412 GB <span>/ 250 GB</span></span>
+      <span class="result is-warn">+$14.58</span>
+    </div>
+    <div class="bar-row capacity">
+      <span class="name">Realtime messages<em>org · mostly aurora-prod</em></span>
+      <div class="capacity-bar"><i class="fill" style="width:88%"></i></div>
+      <span class="usage">4.4M <span>/ 5M</span></span>
+      <span class="result">88%</span>
+    </div>
+  </div>
+
+  Stacked bar list (row level security). Segment order: good, warning, critical.
+  <div class="bar-rows">
+    <div class="bar-row by-project">
+      <span class="name">aurora-prod</span>
+      <div class="stack"><i style="flex:37;background:var(--good)"></i><i style="flex:6;background:var(--warn)"></i><i style="flex:5;background:var(--critical)"></i></div>
+      <span class="summary">5 exposed · 6 weak · 48 tables</span>
+    </div>
+  </div>
+-->
+</body>
+</html>

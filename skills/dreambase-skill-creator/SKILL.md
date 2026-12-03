@@ -65,7 +65,7 @@ Read `references/skill-spec.md` for the full frontmatter spec, domain-organizati
 Follow this cycle when creating or improving a skill (full mechanics in `references/eval-loop.md` — read it before running evals):
 
 1. **Interview** — nail down what the skill does, when it triggers, expected outputs, and edge cases before writing anything.
-2. **Draft** — copy `assets/skill-template/` to `skills/dreambase-<name>/` and fill it in.
+2. **Draft** — copy `assets/skill-template/` to `skills/dreambase-<name>/`, rename `SKILL.md.template` to `SKILL.md`, and fill it in. The template keeps the `.template` suffix so skill indexes never list it as a skill.
 3. **Test** — write 2–3 realistic prompts into `evals/evals.json`, confirm them with the user, then run each prompt twice via parallel subagents: once with the skill, once baseline (without it, or with the old version when improving).
 4. **Evaluate** — draft objective assertions while runs execute, grade outputs, and put results in front of the user for qualitative feedback.
 5. **Iterate** — generalize from feedback (don't patch in example-specific rules), trim instructions that aren't pulling weight, rerun. Stop when feedback comes back clean.

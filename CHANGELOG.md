@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Rename the skill-creator template to `SKILL.md.template` so skill indexes stop listing it as a `dreambase-CHANGE-ME` skill, and fail validation on any nested `SKILL.md`.
 - Focus the repository on eight optional community skills.
 - Remove product integration catalogs, compatibility redirects and installation migration instructions.
 - Keep individual skill installation independent and provide standalone fallbacks for optional companions.

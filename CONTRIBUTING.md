@@ -11,7 +11,8 @@ describe the skill you want — the meta-skill triggers automatically and walks 
 
 The short version:
 
-1. Copy `skills/dreambase-skill-creator/assets/skill-template/` to `skills/dreambase-<name>/`.
+1. Copy `skills/dreambase-skill-creator/assets/skill-template/` to `skills/dreambase-<name>/`
+   and rename `SKILL.md.template` to `SKILL.md`.
 2. Fill in `SKILL.md` — frontmatter `name` must match the directory name and carry the `dreambase-` prefix.
 3. Add 2–3 realistic test prompts to `evals/evals.json`, then run the eval loop described in `skills/dreambase-skill-creator/references/eval-loop.md`.
 4. Add the skill to the README table. Preserve the eight original library skills
